@@ -50,8 +50,8 @@ body:
   - type: input
     id: remark
     attributes:
-      label: 微信备注名（可选，仅用于核对）
-      description: 请只写备注昵称，不要填写完整订单号、手机号等敏感信息。
+      label: 微信赞赏留言名（可选，仅用于核对）
+      description: 赞赏时如果填写了留言，请只写留言昵称，不要填写完整订单号、手机号等敏感信息。
     validations:
       required: false
   - type: markdown
