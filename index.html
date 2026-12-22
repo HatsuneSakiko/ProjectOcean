@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OceanPro｜本地优先的 AI 角色扮演与情感陪伴</title>
+  <meta name="description" content="OceanPro 是基于 HarmonyOS 与 Rust 的本地优先 AI 角色扮演与情感陪伴客户端。支持角色卡、世界书、群聊调度与记忆检索，无账号、无广告、无云同步。">
+  <meta name="keywords" content="OceanPro,HarmonyOS,Rust,AI 角色扮演,情感陪伴,本地优先,开源">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:url" content="https://hatsunesakiko.github.io/ProjectOcean/">
+  <meta property="og:site_name" content="OceanPro">
+  <link rel="canonical" href="https://hatsunesakiko.github.io/ProjectOcean/">
+  <meta property="og:title" content="OceanPro｜让每一次陪伴，都留在你身边">
+  <meta property="og:description" content="专为HarmonyOS PC（2IN1）打造的本地优先 AI 角色扮演客户端。">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="./assets/app-icon.png" type="image/png">
+  <link rel="stylesheet" href="./assets/style.css">
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"SoftwareApplication","name":"OceanPro","description":"基于 HarmonyOS 与 Rust 的本地优先 AI 角色扮演与情感陪伴客户端。","applicationCategory":"EntertainmentApplication","operatingSystem":"HarmonyOS","isAccessibleForFree":true,"license":"https://opensource.org/license/mit/","sameAs":"https://atomgit.com/gcw_P8Cx5YsL/OceanPro_For_HarmonyOS","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"}}
+  </script>
+  <script>
+    (() => {
+      document.documentElement.classList.add("js");
+      let saved = null;
+      try { saved = localStorage.getItem("oceanpro-theme"); } catch (_) { /* Use the system theme. */ }
+      const dark = saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header" id="site-header">
+    <nav class="nav container" aria-label="主导航">
+      <a class="brand" href="#home" aria-label="OceanPro 首页">
+        <img src="./assets/app-icon.png" alt="" width="36" height="36">
+        <span class="brand-name">OceanPro</span>
+        <span class="brand-edition">FOR HARMONYOS</span>
+      </a>
+      <div class="nav-links" id="nav-links">
+        <a class="active" href="#home">首页</a>
+        <a href="#features">产品特性</a>
+        <a href="#preview">界面预览</a>
+        <a href="#privacy">隐私安全</a>
+        <a href="https://atomgit.com/gcw_P8Cx5YsL/OceanPro_For_HarmonyOS/issues" target="_blank" rel="noopener noreferrer">问题反馈<span class="external-mark" aria-hidden="true">↗</span></a>
+      </div>
+      <div class="nav-actions">
+        <a class="repo-link" href="https://atomgit.com/gcw_P8Cx5YsL/OceanPro_For_HarmonyOS" target="_blank" rel="noopener noreferrer" aria-label="在 AtomGit 查看 OceanPro">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.87c-2.78.6-3.37-1.17-3.37-1.17-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85V21c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+          <span>AtomGit</span>
+        </a>
+        <button class="icon-button theme-toggle" type="button" aria-label="切换深浅色主题" title="切换主题">
+          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+        </button>
+        <button class="icon-button menu-toggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-menu">
+          <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <a href="#home">首页</a>
+      <a href="#features">产品特性</a>
+      <a href="#preview">界面预览</a>
+      <a href="#privacy">隐私安全</a>
+      <a href="https://atomgit.com/gcw_P8Cx5YsL/OceanPro_For_HarmonyOS/issues" target="_blank" rel="noopener noreferrer">问题反馈</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="home">
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb-one" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb-two" aria-hidden="true"></div>
+      <div class="container hero-layout">
+        <div class="hero-copy" data-reveal>
+          <div class="eyebrow"><span class="status-dot"></span>专为HarmonyOS PC（2IN1）打造</div>
+          <h1>
+            <span class="hero-name">OceanPro</span>
+            <span class="hero-slogan">把故事留在本地，<br>让陪伴更近一点。</span>
+          </h1>
+          <p class="hero-description">基于 HarmonyOS 与 Rust 的本地优先 AI 角色扮演 / 情感陪伴客户端。连接你选择的模型，在私密空间里开启每一段故事。</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="https://atomgit.com/gcw_P8Cx5YsL/OceanPro_For_HarmonyOS" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg>
+              免费获取 OceanPro
+            </a>
+            <a class="button button-secondary" href="https://atomgit.com/gcw_P8Cx5YsL/OceanPro_For_HarmonyOS" target="_blank" rel="noopener noreferrer">源码仓库<span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="hero-meta">
+            <span>MIT 开源</span><i></i><span>无内购</span><i></i><span>无订阅</span><i></i><span>无广告</span>
+          </div>
+        </div>
+        <div class="hero-visual" data-reveal>
+          <div class="logo-aura" aria-hidden="true"></div>
+          <div class="logo-stage">
+            <img class="hero-logo" src="./assets/app-icon.png" alt="OceanPro 海浪标志" width="240" height="240">
+          </div>
+          <div class="floating-card floating-card-top" aria-hidden="true">
+            <span class="floating-icon"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.9 8.1 7 10 4.1-1.9 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span><strong>LOCAL FIRST</strong><small>数据留在应用沙箱</small></span>
+          </div>
+          <div class="floating-card floating-card-bottom" aria-hidden="true">
+            <span class="code-mark">Rs</span>
+            <span><strong>Rust × HarmonyOS</strong><small>轻盈、可靠、由你掌控</small></span>
+          </div>
+        </div>
+      </div>
+      <a class="scroll-hint" href="#features" aria-label="向下浏览产品特性"><span></span></a>
+    </section>
+
+    <section class="features section" id="features">
+      <div class="container">
+        <div class="section-heading" data-reveal>
+          <span class="section-kicker">WHY OCEANPRO</span>
+          <h2>简单、私密，也足够有想象力</h2>
+          <p>不替你选择模型，不替你保管数据。OceanPro 只负责让每一次交互更自然。</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card" data-reveal>
+            <div class="feature-icon icon-pink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.9 8.1 7 10 4.1-1.9 7-5.4 7-10V6l-7-3Z"/><path d="M8 13c1.4-2.2 2.9-3.3 4.5-3.3 1.4 0 2.3.8 3.5.8"/></svg></div>
+            <h3>本地优先</h3>
+            <p>聊天、角色卡、记忆与设置均保存在应用沙箱，无账号、无云同步，让私人故事真正留在本地。</p>
+          </article>
+          <article class="feature-card" data-reveal>
+            <div class="feature-icon icon-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3M16 9h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3M8 5h8v14H8z"/><path d="M11 9h2M11 13h2M11 17h2"/></svg></div>
+            <h3>模型由你决定</h3>
+            <p>自行填写 API 地址、Key 与模型名，客户端直连你配置的端点，不内置、不代理任何大模型服务。</p>
+          </article>
+          <article class="feature-card" data-reveal>
+            <div class="feature-icon icon-violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v18H6.5A2.5 2.5 0 0 0 4 23V5.5ZM20 5.5A2.5 2.5 0 0 0 17.5 3H13v18h4.5A2.5 2.5 0 0 1 20 23V5.5Z"/></svg></div>
+            <h3>角色与世界书</h3>
+            <p>导入角色卡，用世界书完善故事设定。从人物性格到世界规则，让每段对话都有迹可循。</p>
+          </article>
+          <article class="feature-card" data-reveal>
+            <div class="feature-icon icon-teal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M15 14h1a4 4 0 0 1 4 4v2"/></svg></div>
+            <h3>群聊与记忆检索</h3>
+            <p>支持多角色群聊调度与记忆检索，让角色记得共同经历，也让更长篇的故事自然延续。</p>
+          </article>
+          <article class="feature-card" data-reveal>
+            <div class="feature-icon icon-orange"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V7l-8-4Z"/><path d="M12 8v4M12 16h.01"/></svg></div>
+            <h3>清晰的 AI 标识</h3>
+            <p>生成内容固定标识「AI 生成」，默认严格内容策略，不提供 NSFW 开关，边界清楚可见。</p>
+          </article>
+          <article class="feature-card" data-reveal>
+            <div class="feature-icon icon-green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></svg></div>
+            <h3>克制而纯净</h3>
+            <p>仅申请网络权限，不读取 OAID 等设备标识；API Key 使用系统 Asset Store，没有推送和第三方统计。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="showcase section" id="preview">
+      <div class="container">
+        <div class="section-heading" data-reveal>
+          <span class="section-kicker">PRODUCT SCREENSHOTS</span>
+          <h2>真实界面，清晰可见</h2>
+          <p>从对话到记忆宫殿，从角色管理到世界书，查看 OceanPro 当前版本的真实运行界面。</p>
+        </div>
+        <div class="preview-tabs screenshot-tabs" role="tablist" aria-label="真实应用截图" data-reveal>
+          <button id="tab-chat" type="button" role="tab" aria-selected="true" aria-controls="panel-chat" data-tab="chat">对话</button>
+          <button id="tab-memory" type="button" role="tab" aria-selected="false" aria-controls="panel-memory" data-tab="memory" tabindex="-1">记忆宫殿</button>
+          <button id="tab-characters" type="button" role="tab" aria-selected="false" aria-controls="panel-characters" data-tab="characters" tabindex="-1">多智能体</button>
+          <button id="tab-world" type="button" role="tab" aria-selected="false" aria-controls="panel-world" data-tab="world" tabindex="-1">世界书</button>
+          <button id="tab-settings" type="button" role="tab" aria-selected="false" aria-controls="panel-settings" data-tab="settings" tabindex="-1">设置</button>
+        </div>
+        <div class="app-window screenshot-window" data-reveal>
+          <div class="window-bar">
+            <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span>OceanPro · 实际运行截图</span>
+            <div class="window-local"><span></span>5 张真实截图</div>
+          </div>
+          <div class="screenshot-stage">
+            <figure class="screenshot-panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" data-panel="chat">
+              <a class="screenshot-link" href="./assets/screenshots/chat.jpg" target="_blank" rel="noopener" aria-label="查看对话界面原始截图">
+                <img src="./assets/screenshots/chat.jpg" alt="OceanPro 对话页面，包含会话侧栏、新建对话和模型端点配置入口" width="1080" height="720" decoding="async">
+              </a>
+              <figcaption><strong>对话</strong><span>新建对话，连接你配置的模型端点</span><small>点击查看原图</small></figcaption>
+            </figure>
+            <figure class="screenshot-panel" id="panel-memory" role="tabpanel" aria-labelledby="tab-memory" data-panel="memory" hidden>
+              <a class="screenshot-link" href="./assets/screenshots/memory.jpg" target="_blank" rel="noopener" aria-label="查看记忆宫殿原始截图">
+                <img src="./assets/screenshots/memory.jpg" alt="OceanPro 记忆宫殿页面，包含记忆搜索、分类筛选、AI 提取和添加记忆功能" width="1080" height="720" loading="lazy" decoding="async">
+              </a>
+              <figcaption><strong>记忆宫殿</strong><span>长期记忆本地保存，支持检索与 AI 提取</span><small>点击查看原图</small></figcaption>
+            </figure>
+            <figure class="screenshot-panel" id="panel-characters" role="tabpanel" aria-labelledby="tab-characters" data-panel="characters" hidden>
+              <a class="screenshot-link" href="./assets/screenshots/characters.jpg" target="_blank" rel="noopener" aria-label="查看多智能体原始截图">
+                <img src="./assets/screenshots/characters.jpg" alt="OceanPro 多智能体页面，包含角色库、群聊、新建角色和角色卡导入功能" width="1080" height="720" loading="lazy" decoding="async">
+              </a>
+              <figcaption><strong>多智能体</strong><span>角色库与多角色群聊编排，支持角色卡导入</span><small>点击查看原图</small></figcaption>
+            </figure>
+            <figure class="screenshot-panel" id="panel-world" role="tabpanel" aria-labelledby="tab-world" data-panel="world" hidden>
+              <a class="screenshot-link" href="./assets/screenshots/world-book.jpg" target="_blank" rel="noopener" aria-label="查看世界书原始截图">
+                <img src="./assets/screenshots/world-book.jpg" alt="OceanPro 扩展页面中的世界书管理，包含预设、正则、变量和导入功能" width="1080" height="720" loading="lazy" decoding="async">
+              </a>
+              <figcaption><strong>世界书</strong><span>管理世界书、预设、正则与变量等扩展</span><small>点击查看原图</small></figcaption>
+            </figure>
+            <figure class="screenshot-panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" data-panel="settings" hidden>
+              <a class="screenshot-link" href="./assets/screenshots/settings.jpg" target="_blank" rel="noopener" aria-label="查看设置页面原始截图">
+                <img src="./assets/screenshots/settings.jpg" alt="OceanPro 设置页面，包含模型端点、我的人设、外观主题和隐私选项" width="1080" height="720" loading="lazy" decoding="async">
+              </a>
+              <figcaption><strong>设置</strong><span>配置模型端点、人设、外观与隐私选项</span><small>点击查看原图</small></figcaption>
+            </figure>
+          </div>
+        </div>
+        <p class="preview-note">以上均为 OceanPro 实际运行截图；界面与功能以仓库最新版本为准。</p>
+      </div>
+    </section>
+
+    <section class="privacy section" id="privacy">
+      <div class="container privacy-layout">
+        <div class="privacy-copy" data-reveal>
+          <span class="section-kicker">PRIVACY BY DESIGN</span>
+          <h2>你的数据，<br>不必离开设备。</h2>
+          <p>OceanPro 没有自己的账号体系，也不设置云端中转。你的配置决定连接去哪里，你的设备决定数据留在哪里。</p>
+          <ul class="privacy-list">
+            <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><div><strong>应用沙箱本地存储</strong><p>聊天、角色卡、记忆与设置保存在设备本地。</p></div></li>
+            <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><div><strong>系统 Asset Store 保护 Key</strong><p>敏感配置交由系统能力保管，而非第三方云端。</p></div></li>
+            <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><div><strong>最小权限与设备标识克制</strong><p>仅使用 ohos.permission.INTERNET，不读取 OAID。</p></div></li>
+          </ul>
+        </div>
+        <div class="privacy-card" data-reveal>
+          <div class="privacy-card-top"><span>PERMISSION MANIFEST</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.9 8.1 7 10 4.1-1.9 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <div class="code-line"><span class="code-muted">01</span><code><b>"permissions"</b>: [</code></div>
+          <div class="code-line active-code"><span class="code-muted">02</span><code>&nbsp;&nbsp;<em>"ohos.permission.INTERNET"</em></code><span class="only-badge">仅此一项</span></div>
+          <div class="code-line"><span class="code-muted">03</span><code>]</code></div>
+          <div class="privacy-divider"></div>
+          <div class="privacy-status-grid"><div><span class="status-cross">×</span><strong>无账号</strong></div><div><span class="status-cross">×</span><strong>无云同步</strong></div><div><span class="status-cross">×</span><strong>无第三方统计</strong></div><div><span class="status-cross">×</span><strong>无广告</strong></div></div>
+          <div class="direct-route"><div><img src="./assets/app-icon.png" alt="" width="34" height="34"><span>OceanPro<small>你的设备</small></span></div><span class="route-line"><i></i><small>客户端直连</small></span><div class="endpoint-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3M16 9h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3M8 5h8v14H8z"/></svg><span>API 端点<small>由你配置</small></span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="open-source section">
+      <div class="container">
+        <div class="cta-card" data-reveal>
+          <div class="cta-decoration" aria-hidden="true"></div>
+          <img src="./assets/app-icon.png" alt="" width="72" height="72">
+          <span class="section-kicker">OPEN SOURCE · MIT LICENSE</span>
+          <h2>下一段故事，由你定义</h2>
+          <p>免费下载，自由探索。欢迎查看源码、提出建议，或一起让 OceanPro 变得更好。</p>
+          <div class="cta-actions">
+            <a class="button button-light" href="https://atomgit.com/gcw_P8Cx5YsL/OceanPro_For_HarmonyOS" target="_blank" rel="noopener noreferrer">前往 AtomGit<span aria-hidden="true">↗</span></a>
+            <button class="button button-ghost-light" type="button" data-copy="https://atomgit.com/gcw_P8Cx5YsL/OceanPro_For_HarmonyOS">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+              <span>复制仓库地址</span>
+            </button>
+          </div>
+          <span class="copy-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-brand"><a class="brand" href="#home"><img src="./assets/app-icon.png" alt="" width="32" height="32"><span class="brand-name">OceanPro</span></a><p>本地优先的 AI 角色扮演 / 情感陪伴客户端。</p></div>
+      <div class="footer-links"><strong>探索</strong><a href="#features">产品特性</a><a href="#preview">界面预览</a><a href="#privacy">隐私安全</a></div>
+      <div class="footer-links"><strong>开源</strong><a href="https://atomgit.com/gcw_P8Cx5YsL/OceanPro_For_HarmonyOS" target="_blank" rel="noopener noreferrer">源码仓库</a><a href="https://atomgit.com/gcw_P8Cx5YsL/OceanPro_For_HarmonyOS/issues" target="_blank" rel="noopener noreferrer">问题反馈</a><a href="https://atomgit.com/gcw_P8Cx5YsL/OceanPro_For_HarmonyOS?tab=license" target="_blank" rel="noopener noreferrer">MIT License</a></div>
+    </div>
+    <div class="container footer-bottom"><span>Copyright © <span id="year">2026</span> OceanPro Contributors</span><span>不内置、不代理任何大模型服务</span></div>
+  </footer>
+
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>
