@@ -2,16 +2,5 @@
   "updatedAt": "2026-12-22",
   "currency": "CNY",
   "note": "榜单由支持者自助登记，提交后自动更新；如需修改或下榜，可在仓库提 Issue。",
-  "donors": [
-    {
-      "issue": 1,
-      "name": "联调测试",
-      "amount": 1.0,
-      "date": "2026-12-22",
-      "message": "工作流联调测试，稍后移除",
-      "anonymous": false,
-      "verified": false,
-      "github": "HatsuneSakiko"
-    }
-  ]
+  "donors": []
 }
