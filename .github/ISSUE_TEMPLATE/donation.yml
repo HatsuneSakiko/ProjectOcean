@@ -1,0 +1,60 @@
+name: 赞助登记
+description: 登记你的赞助信息，提交后会自动出现在 OceanPro 官网的支持者榜单。
+title: "[赞助登记] "
+labels: ["donation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢你愿意支持 OceanPro。
+
+        填写并提交后，榜单会在约 1 分钟内自动更新；如需修改，直接编辑这条 Issue 即可。
+        金额请按实际赞助金额填写，维护者会抽检核对。
+  - type: input
+    id: name
+    attributes:
+      label: 昵称
+      description: 榜单上展示的名字，最多 24 个字符，不能包含链接。
+      placeholder: 例如：深海旅人
+    validations:
+      required: true
+  - type: input
+    id: amount
+    attributes:
+      label: 金额（元）
+      description: 实际赞助金额，例如 10 或 10.5。
+      placeholder: 10
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: 赞助日期
+      description: 格式 2026-12-22，留空默认今天。
+      placeholder: 2026-12-22
+    validations:
+      required: false
+  - type: textarea
+    id: message
+    attributes:
+      label: 留言（可选）
+      description: 最多 60 个字符，会显示在榜单昵称下方，不能包含链接。
+    validations:
+      required: false
+  - type: checkboxes
+    id: anonymous
+    attributes:
+      label: 匿名展示
+      options:
+        - label: 我希望以「匿名支持者」展示
+  - type: input
+    id: remark
+    attributes:
+      label: 微信备注名（可选，仅用于核对）
+      description: 请只写备注昵称，不要填写完整订单号、手机号等敏感信息。
+    validations:
+      required: false
+  - type: markdown
+    attributes:
+      value: |
+        说明：赞助完全自愿，不解锁任何功能或特权，也不构成商品或服务交易。
