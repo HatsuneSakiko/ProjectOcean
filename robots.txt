@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hatsunesakiko.github.io/ProjectOcean/sitemap.xml
