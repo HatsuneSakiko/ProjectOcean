@@ -1,0 +1,132 @@
+name: Donation board sync
+
+"on":
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: donation-board-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: >-
+      github.event.issue && (
+        contains(github.event.issue.labels.*.name, 'donation') ||
+        startsWith(github.event.issue.title, '[赞助登记]')
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Ensure donation label
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh label create donation --repo "$GITHUB_REPOSITORY" --description "赞助登记" --color 0e8a16 --force || true
+
+      - name: Decide action
+        id: decide
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          COMMENT: ${{ github.event.comment.body }}
+          ASSOCIATION: ${{ github.event.comment.author_association }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          action="parse"
+          if [ "$EVENT_NAME" = "issue_comment" ]; then
+            action="none"
+            case "$COMMENT" in
+              /verify*) action="verify" ;;
+              /unverify*) action="unverify" ;;
+              /remove*) action="remove" ;;
+            esac
+            case "$ASSOCIATION" in
+              OWNER|MEMBER|COLLABORATOR) ;;
+              *) action="none" ;;
+            esac
+          fi
+          {
+            echo "action=$action"
+            echo "issue=$ISSUE"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Parse donation entry
+        id: parse
+        if: steps.decide.outputs.action == 'parse'
+        continue-on-error: true
+        run: |
+          python3 tools/donation_sync.py parse --event "$GITHUB_EVENT_PATH" --out "$RUNNER_TEMP/entry.json" 2> "$RUNNER_TEMP/parse-error.txt"
+
+      - name: Update board data
+        id: update
+        if: steps.decide.outputs.action != 'none' && (steps.decide.outputs.action != 'parse' || steps.parse.outcome == 'success')
+        env:
+          ACTION: ${{ steps.decide.outputs.action }}
+          ISSUE: ${{ steps.decide.outputs.issue }}
+        run: |
+          git fetch --depth=1 origin gh-pages
+          git worktree add -B gh-pages "$RUNNER_TEMP/pages" origin/gh-pages
+          data="$RUNNER_TEMP/pages/assets/data/donations.json"
+          mkdir -p "$(dirname "$data")"
+          case "$ACTION" in
+            parse) python3 tools/donation_sync.py merge --data "$data" --entry "$RUNNER_TEMP/entry.json" 2> "$RUNNER_TEMP/update-error.txt" ;;
+            verify) python3 tools/donation_sync.py set-verified --data "$data" --issue "$ISSUE" --value true 2> "$RUNNER_TEMP/update-error.txt" ;;
+            unverify) python3 tools/donation_sync.py set-verified --data "$data" --issue "$ISSUE" --value false 2> "$RUNNER_TEMP/update-error.txt" ;;
+            remove) python3 tools/donation_sync.py remove --data "$data" --issue "$ISSUE" 2> "$RUNNER_TEMP/update-error.txt" ;;
+          esac
+          cd "$RUNNER_TEMP/pages"
+          if [ -z "$(git status --porcelain -- assets/data/donations.json)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/data/donations.json
+          git commit -m "chore: update donation board (#$ISSUE)"
+          git push origin gh-pages
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Comment result
+        if: always() && github.event.issue.number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ steps.decide.outputs.action }}
+          PARSE_OUTCOME: ${{ steps.parse.outcome }}
+          UPDATE_OUTCOME: ${{ steps.update.outcome }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          if [ -z "$ACTION" ] || [ "$ACTION" = "none" ]; then
+            exit 0
+          fi
+          if [ "$ACTION" = "parse" ] && [ "$PARSE_OUTCOME" != "success" ]; then
+            reason="$(cat "$RUNNER_TEMP/parse-error.txt" 2>/dev/null || true)"
+            gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "登记未通过：${reason} 请修改这条 Issue 后重新提交。"
+            exit 0
+          fi
+          if [ "$UPDATE_OUTCOME" != "success" ]; then
+            reason="$(cat "$RUNNER_TEMP/update-error.txt" 2>/dev/null || true)"
+            gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "榜单更新失败：${reason}"
+            exit 1
+          fi
+          case "$ACTION" in
+            parse)
+              gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "已登记到支持者榜单，官网会在 1 分钟内更新。感谢你的支持！如需修改，直接编辑这条 Issue 即可。"
+              gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --reason completed
+              ;;
+            verify) gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "已标记为「已核实」。" ;;
+            unverify) gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "已取消核实标记。" ;;
+            remove) gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "已从榜单移除。" ;;
+          esac
